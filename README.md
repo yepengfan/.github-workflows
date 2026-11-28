@@ -6,6 +6,10 @@ Shared GitHub Actions workflows for my personal repositories.
 
 A reusable workflow that runs an automatic Claude code review on pull requests, using my Claude Pro subscription (`CLAUDE_CODE_OAUTH_TOKEN`). Claude only comments; it never approves or requests changes.
 
+The review covers every changed file. Markdown skills, module definitions and `AGENTS.md` files are agent instructions and configuration, so the prompt asks Claude to review them like code and to check contracts across files.
+
+The caller repositories are public, so their Actions logs are public too. Keep `show_full_output` off: it would print the whole review transcript, including file contents and tool results, into those logs.
+
 ### Callers
 
 | Repository | Trigger |

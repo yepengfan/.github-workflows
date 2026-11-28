@@ -95,7 +95,20 @@ jobs:
             PR NUMBER: ${{ github.event.pull_request.number }}
 
             Review this pull request. Read the diff with `gh pr diff` and read
-            surrounding code in the checkout as needed.
+            surrounding files in the checkout as needed.
+
+            Review every changed file, not only source code. In these
+            repositories, Markdown files such as skills (`SKILL.md`), module
+            definitions (`module.md`), `AGENTS.md` and workflow documents are
+            executable instructions and configuration for agents and tools.
+            Review them like code: a wrong or contradictory instruction is a bug.
+
+            Check contracts across files. Fields, tool names, response shapes,
+            configuration keys and commands that one file relies on must match
+            where they are defined, in this pull request or elsewhere in the
+            checkout. When a change introduces a rule meant to apply
+            everywhere, check that every entry point and workflow it covers
+            actually follows it.
 
             Focus only on:
             - bugs and incorrect behavior
