@@ -107,8 +107,8 @@ Every change to this repository's workflow is a PR. Callers use `@main`, so a me
 
 The token from `claude setup-token` is valid for **one year**.
 
-- **Created:** <YYYY-MM-DD>
-- **Renew by:** <YYYY-MM-DD> (about 11 months after creation)
+- **Created:** 2026-11-28
+- **Renew by:** 2027-10-28 (about 11 months after creation)
 
 When it expires, the review job fails with an authentication error (for example 401) in the Actions log. Code and pull requests are not affected; only the reviews stop.
 
