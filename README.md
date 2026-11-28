@@ -6,7 +6,12 @@ Shared GitHub Actions workflows for my personal repositories.
 
 A reusable workflow that runs an automatic Claude code review on pull requests, using my Claude Pro subscription (`CLAUDE_CODE_OAUTH_TOKEN`). Claude only comments; it never approves or requests changes.
 
-The review covers every changed file. Markdown skills, module definitions and `AGENTS.md` files are agent instructions and configuration, so the prompt asks Claude to review them like code and to check contracts across files.
+It reviews in two ways, both with `claude-opus-5-5`:
+
+- **New or ready PR** (`opened`, `ready_for_review`): the official [code-review plugin](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review), as the [Claude Code GitHub Actions docs](https://code.claude.com/docs/en/github-actions) show. The plugin stops on a PR that Claude already commented on, so it cannot review later pushes.
+- **Push to an open PR** (`synchronize`): a prompt that reviews only that push (`before..after`) in the context of the whole PR, and checks whether it completes the fixes earlier comments asked for. This follows the official [`pr-review-comprehensive.yml`](https://github.com/anthropics/claude-code-action/blob/main/examples/pr-review-comprehensive.yml) example.
+
+Both share one set of rules (`REVIEW_RULES` in the review job). It covers every changed file and treats Markdown skills, module definitions and `AGENTS.md` files as code. It checks contracts across files. Like [nominal-io/nominal-client](https://github.com/nominal-io/nominal-client/blob/main/.github/workflows/claude-review.yml), it tells the reviewers not to drop an input- or state-dependent bug only because the plugin filters speculative issues. It also tells them never to repeat a point that an earlier reviewer, such as Codex, already made.
 
 The caller repositories are public, so their Actions logs are public too. Keep `show_full_output` off: it would print the whole review transcript, including file contents and tool results, into those logs.
 
@@ -14,9 +19,11 @@ The caller repositories are public, so their Actions logs are public too. Keep `
 
 | Repository | Trigger |
 |---|---|
-| `yepengfan/obsidian-workflow` | `pull_request`: `opened`, `ready_for_review` |
-| `yepengfan/obsidian-workflow-infra` | `pull_request`: `opened`, `ready_for_review` |
-| `yepengfan/dotfiles` | `pull_request`: `opened`, `ready_for_review` |
+| `yepengfan/obsidian-workflow` | `pull_request`: `opened`, `synchronize`, `ready_for_review` |
+| `yepengfan/obsidian-workflow-infra` | `pull_request`: `opened`, `synchronize`, `ready_for_review` |
+| `yepengfan/dotfiles` | `pull_request`: `opened`, `synchronize`, `ready_for_review` |
+
+A caller without `synchronize` gets no push reviews.
 
 ### Add a new repository
 
@@ -27,7 +34,7 @@ The caller repositories are public, so their Actions logs are public too. Keep `
    name: Claude Review
    on:
      pull_request:
-       types: [opened, ready_for_review]
+       types: [opened, synchronize, ready_for_review]
    permissions:
      contents: read
      pull-requests: write
@@ -152,6 +159,8 @@ Rotate the token right away, using the same steps, if you think it has leaked.
 | Bot-opened PR fails in the review step with a bot or actor error | `allowed_bots` in the review job must list `yepengfan[bot]` |
 | Bot-opened PR gets no review at all | The PR must be opened with the `yepengfan` GitHub App token. PRs opened with the default `GITHUB_TOKEN` do not trigger workflows |
 | Review job is skipped | The PR is a draft. Mark it ready for review |
+| No review after a push | The caller's `types` must include `synchronize` |
+| First review posts nothing on a PR that already has a Claude comment | Expected: the plugin skips such PRs. Later pushes are still reviewed |
 | 401 / authentication error | Token expired or revoked, so renew it |
 | Review runs but posts no comment | `pull-requests: write` permission on both caller and reusable workflow |
 | Review fails before Claude starts with an OIDC or token error | `id-token: write` permission on both caller and reusable workflow |
