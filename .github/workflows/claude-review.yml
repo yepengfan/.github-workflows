@@ -44,6 +44,7 @@ jobs:
             yepengfan/obsidian-workflow) ;;
             yepengfan/obsidian-workflow-infra) ;;
             yepengfan/dotfiles) ;;
+            yepengfan/yuanfang) ;;
             *) fail "Repository '$REPOSITORY' is not on the allowlist." ;;
           esac
 
