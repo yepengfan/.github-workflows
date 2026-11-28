@@ -43,6 +43,7 @@ jobs:
           case "$REPOSITORY" in
             yepengfan/obsidian-workflow) ;;
             yepengfan/obsidian-workflow-infra) ;;
+            yepengfan/dotfiles) ;;
             *) fail "Repository '$REPOSITORY' is not on the allowlist." ;;
           esac
 

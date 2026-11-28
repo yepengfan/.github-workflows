@@ -12,6 +12,7 @@ A reusable workflow that runs an automatic Claude code review on pull requests, 
 |---|---|
 | `yepengfan/obsidian-workflow` | `pull_request`: `opened`, `ready_for_review` |
 | `yepengfan/obsidian-workflow-infra` | `pull_request`: `opened`, `ready_for_review` |
+| `yepengfan/dotfiles` | `pull_request`: `opened`, `ready_for_review` |
 
 ### Add a new repository
 
@@ -124,7 +125,7 @@ When it expires, the review job fails with an authentication error (for example 
 
    ```bash
    read -s TOKEN    # paste the token, press Enter (hidden, not saved to shell history)
-   for repo in obsidian-workflow obsidian-workflow-infra; do
+   for repo in obsidian-workflow obsidian-workflow-infra dotfiles; do
      printf '%s' "$TOKEN" | gh secret set CLAUDE_CODE_OAUTH_TOKEN -R "yepengfan/$repo"
    done
    unset TOKEN
