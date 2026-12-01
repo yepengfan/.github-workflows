@@ -23,6 +23,7 @@ The caller repositories are public, so their Actions logs are public too. Keep `
 | `yepengfan/obsidian-workflow-infra` | `pull_request`: `opened`, `synchronize`, `ready_for_review` |
 | `yepengfan/dotfiles` | `pull_request`: `opened`, `synchronize`, `ready_for_review` |
 | `yepengfan/yuanfang` | `pull_request`: `opened`, `synchronize`, `ready_for_review` |
+| `yepengfan/prototype-studio` | `pull_request`: `opened`, `synchronize`, `ready_for_review` |
 
 A caller without `synchronize` gets no push reviews.
 
@@ -137,7 +138,7 @@ When it expires, the review job fails with an authentication error (for example 
 
    ```bash
    read -s TOKEN    # paste the token, press Enter (hidden, not saved to shell history)
-   for repo in obsidian-workflow obsidian-workflow-infra dotfiles yuanfang; do
+   for repo in obsidian-workflow obsidian-workflow-infra dotfiles yuanfang prototype-studio; do
      printf '%s' "$TOKEN" | gh secret set CLAUDE_CODE_OAUTH_TOKEN -R "yepengfan/$repo"
    done
    unset TOKEN
