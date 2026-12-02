@@ -46,6 +46,8 @@ jobs:
             yepengfan/dotfiles) ;;
             yepengfan/yuanfang) ;;
             yepengfan/prototype-studio) ;;
+            yepengfan/infra-foundation) ;;
+            yepengfan/system-design-lab) ;;
             *) fail "Repository '$REPOSITORY' is not on the allowlist." ;;
           esac
 
