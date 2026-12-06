@@ -2,6 +2,8 @@
 
 Shared GitHub Actions workflows for my personal repositories.
 
+Repositories that participate in shared workflows and deploy cloud resources follow the [cloud deployment standard](docs/cloud-deployment.md).
+
 ## claude-review.yml
 
 A reusable workflow that runs an automatic Claude code review on pull requests, using my Claude Pro subscription (`CLAUDE_CODE_OAUTH_TOKEN`). Claude only comments; it never approves or requests changes.
@@ -31,6 +33,8 @@ The caller repositories are public, so their Actions logs are public too. Keep `
 A caller without `synchronize` gets no push reviews.
 
 ### Add a new repository
+
+If the repository deploys cloud resources, complete the [deployment caller acceptance checklist](docs/cloud-deployment.md#caller-acceptance-checklist) as part of onboarding. Pull request review and project CI have their own checks below.
 
 Every participating repository needs a real project-specific check on pull requests. Use [LC Zen Mode's CI](https://github.com/yepengfan/lc-zen-mode/blob/main/.github/workflows/ci.yml) as an example. Its `verify` job runs project checks, workflow lint, and browser tests. Choose a stable, unique check name in your own repo. Run it on every PR targeting the default branch and on updates to the PR. Avoid filters or conditions that can leave the check pending or let it pass without running the tests. If a single check summarizes several jobs, have it run even when dependencies fail and report those failures. [GitHub's required-check guidance](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 
