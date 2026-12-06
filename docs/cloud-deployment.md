@@ -10,9 +10,9 @@ Callers own provider credentials, permissions, target settings, and deployment c
 
 ### `check-deployment-source`
 
-Before cloud access, require successful validation of the exact commit from a push to the caller's protected deployment branch. For `workflow_run`, verify the upstream workflow, event, conclusion, repository, branch, and head SHA. Manual dispatch from that branch must independently verify validation for the dispatched SHA. Exclude PR and fork runs.
+Automatically start the deployment checks and plan for each affected platform after successful validation of a revision pushed to the caller's protected `main` branch. Treat changes to a platform's deployment inputs, including shared inputs it uses, as affecting that platform. Before cloud access, verify the upstream workflow, event, conclusion, repository, branch, and exact head SHA. Manual recovery must independently verify the same successful `main` validation for the exact revision it will deploy. Exclude PR and fork runs.
 
-Verify the SHA is still the branch head and matches any checkout. Check the target, branch restrictions on both deployment environments, and apply reviewer protection. Fail if an eligible run cannot verify any of these.
+Verify the SHA is still the latest revision on `main` that affects the platform and matches any checkout. A newer affected revision makes the old revision stale even while validation of the newer one is pending. Check the target, branch restrictions on both deployment environments, and apply reviewer protection. Fail if an eligible run cannot verify any of these.
 
 ### `check-deployment-trust`
 
@@ -24,18 +24,24 @@ After source passes, use short-lived read-only access to compare deployed identi
 
 ### `plan`
 
-Plan only on a verified match. Recheck source and trust, then use scoped credentials that can prepare a plan and stage immutable assets but cannot apply or change trust. Bind the saved plan or provider plan ID to the source SHA, target, inputs, asset versions or digests, and producing run and attempt. Protect sensitive artifacts and publish a summary with the exact plan ID and changes. Skip apply for a confirmed no-change plan. Fail on planning errors.
+Plan only on a verified match. Recheck source and trust, then use scoped credentials that can prepare a plan and stage immutable assets but cannot apply or change trust. Bind the saved plan or provider plan ID to the source SHA, target, inputs, asset versions or digests, and producing run and attempt. Protect sensitive artifacts and publish a summary with the exact plan ID and changes. End a confirmed no-change run without requesting approval. Fail on planning errors.
+
+A newer affected revision can plan while an older approval is pending. It must proceed without anyone acting on the older approval. Each platform advances independently, including when another platform is waiting for approval or applying.
 
 ### `apply`
 
-Require human approval of the specific plan and target through a protected environment or equivalent gate before releasing apply credentials. After approval, verify the checkout and branch head against the approved SHA, recheck target, protection, and trust, and verify the plan's integrity and validity against current state. Use a separate scoped identity to execute exactly that plan. Serialize deployments per target and use provider state locking where available. A failed recheck blocks apply and requires a fresh plan and approval. [GitHub deployment review](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments)
+Only a plan with changes requires approval. Require the owner to approve that exact saved plan and target through a protected environment or equivalent gate before releasing apply credentials. After approval, serialize resource mutations per target and use provider state locking where available. At the point of starting apply, while holding the exclusive right to mutate, verify the checkout and source freshness, recheck target, protection, and trust, and verify the plan's integrity and validity against current state. Use a separate scoped identity to execute exactly the approved plan. A failed recheck blocks all mutations and requires a fresh plan and approval if changes remain. Clicking a stale approval must never change resources, including when an approved run waited for another apply to finish. [GitHub deployment review](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments)
+
+Once an apply starts, a newer revision or run must let it finish. For the same target, plan again after the apply finishes and the latest affected revision passes validation, even if a plan already exists. End on no change and require fresh owner approval for any new plan with changes.
 
 ## Caller acceptance checklist
 
-- [ ] Test the four job gates with rejected or stale sources, inadequate protections, and all three trust outcomes.
+- [ ] Verify that successful validation on `main` automatically starts checks and planning for each affected platform. Test manual recovery with matching, unvalidated, and stale revisions, inadequate protections, and all three trust outcomes.
 - [ ] Verify scoped trust, plan, and apply credentials, and review the mismatch recovery and rerun links.
-- [ ] Verify that no-change plans skip apply and that approval binds to the exact plan and target.
-- [ ] Test that changed source, trust, state, or artifacts block apply after approval, including on retries.
+- [ ] Verify that no-change plans end without approval and that only owner approval of the exact saved plan and target can permit a mutation.
+- [ ] Leave a platform's plan A awaiting approval and validate a newer affected revision B. Verify B can plan with A's approval untouched and clicking A's approval changes no resources. Test failed rechecks after approval or a retry when source, trust, state, or artifacts change.
+- [ ] Start applying A, then validate B for the same target. Verify A finishes uninterrupted, B cannot mutate concurrently, and B plans again against the resulting state. If B still has changes, verify that applying them requires approval of the new saved plan.
+- [ ] Leave one platform waiting for approval or executing an apply. Verify another affected platform can plan and apply independently after its own gates pass.
 
 ## Provider examples and adoption
 
