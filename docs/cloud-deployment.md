@@ -12,7 +12,7 @@ The caller owns its workflow, provider authentication, IAM policies and roles, e
 
 Run first for every eligible deployment attempt, without cloud credentials or permission to mint cloud OIDC tokens. Accept a successful result from the designated validation workflow for a push to the same repository's protected deployment branch. For `workflow_run`, verify the upstream workflow identity, event, conclusion, head repository, branch, and `head_sha`. Use that upstream SHA as the source. A repository may also allow manual dispatch from its protected deployment branch. Resolve the dispatched SHA and independently verify successful validation for that exact commit on that branch. PR and fork events are ineligible for cloud deployment, including when they complete the validation workflow.
 
-Check that the SHA is still the head of the protected deployment branch and that any checkout is at that SHA. Verify the configured target and both the planning and apply environments, including the apply environment's branch restriction and required reviewer protection. Pass the verified SHA and target to downstream jobs. An eligible run with stale source, missing or invalid protection, or an unverifiable read fails here.
+Check that the SHA is still the head of the protected deployment branch and that any checkout is at that SHA. Verify the configured target, the branch restrictions on both the planning and apply environments, and the apply environment's required reviewer protection. Pass the verified SHA and target to downstream jobs. An eligible run with stale source, missing or invalid protection, or an unverifiable read fails here.
 
 ### `check-deployment-trust`
 
@@ -53,7 +53,7 @@ After approval and before any mutation, reverify the exact checkout, freshness o
 
 Scope GitHub OIDC trust to the intended repository and environment using the provider's audience and subject conditions. Use a read-only role or session for trust inspection, a planning role to synthesize CDK and create a CloudFormation change set, and a separate approved apply role to verify and execute the reviewed change set by ARN. If the plan stages an asset, pin its checksum and object version. Keep the IAM trust stack and scoped CloudFormation execution role under separate administrator control. [AWS OIDC configuration](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws), [CloudFormation change set execution](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets-execute.html)
 
-- `infra-foundation` is the first AWS adoption in progress. Its four-job implementation is proposed in [PR #13](https://github.com/yepengfan/infra-foundation/pull/13).
+- `infra-foundation` is the first AWS adopter. Its four-job implementation landed on `main` in [PR #13](https://github.com/yepengfan/infra-foundation/pull/13).
 - `obsidian-workflow-infra` already uses an approval-gated AWS change-set workflow. Its source and trust checks are not yet separate jobs under this standard. [Current workflow](https://github.com/yepengfan/obsidian-workflow-infra/blob/main/.github/workflows/plan-and-apply.yml)
 
 ### Future GCP with Terraform
