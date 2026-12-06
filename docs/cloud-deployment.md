@@ -40,6 +40,7 @@ Once an apply starts, let it finish. Any plan another run made for the same targ
 - [ ] Verify scoped trust, plan, and apply credentials, and review the mismatch recovery and rerun links.
 - [ ] Verify that no-change plans end without approval and that only owner approval of the exact saved plan and target can permit a mutation.
 - [ ] Leave a platform's plan A awaiting approval and validate a newer affected revision B. Verify B can plan with A's approval untouched and clicking A's approval changes no resources. Test failed rechecks after approval or a retry when source, trust, state, or artifacts change.
+- [ ] Attempt to approve waiting plan A while validation of newer revision B for the same target is pending. Verify the approval changes no cloud resources and cannot make A eligible to apply again.
 - [ ] Push a newer affected revision B while A is applying to the same target. Keep B's validation pending until A finishes. Verify A finishes uninterrupted and planning waits for B to pass validation.
 - [ ] Approve plan B while A is still applying to the same target. Verify the queued B cannot apply during or after A using that approval, even if A changes no state and the provider still accepts plan B for the current revision. Verify B generates a fresh plan after A finishes and requires fresh protected approval of that exact plan if changes remain.
 - [ ] Verify that a fresh post-apply plan with no changes ends without requesting approval.
