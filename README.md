@@ -29,7 +29,6 @@ The caller repositories are public, so their Actions logs are public too. Keep `
 | `yepengfan/infra-foundation` | `pull_request`: `opened`, `synchronize`, `ready_for_review` |
 | `yepengfan/system-design-lab` | `pull_request`: `opened`, `synchronize`, `ready_for_review` |
 | `yepengfan/lc-zen-mode` | `pull_request`: `opened`, `synchronize`, `ready_for_review` |
-| `yepengfan/ai-platform-demo` | `pull_request`: `opened`, `synchronize`, `ready_for_review` |
 
 A caller without `synchronize` gets no push reviews.
 

@@ -49,7 +49,6 @@ jobs:
             yepengfan/infra-foundation) ;;
             yepengfan/system-design-lab) ;;
             yepengfan/lc-zen-mode) ;;
-            yepengfan/ai-platform-demo) ;;
             *) fail "Repository '$REPOSITORY' is not on the allowlist." ;;
           esac
 
