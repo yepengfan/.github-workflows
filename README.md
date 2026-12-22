@@ -15,6 +15,8 @@ It reviews in two ways, both with `claude-opus-5-5`:
 
 Both share one set of rules (`REVIEW_RULES` in the review job). It covers every changed file and treats Markdown skills, module definitions and `AGENTS.md` files as code. It checks contracts across files. Like [nominal-io/nominal-client](https://github.com/nominal-io/nominal-client/blob/main/.github/workflows/claude-review.yml), it tells the reviewers not to drop an input- or state-dependent bug only because the plugin filters speculative issues. It also tells them never to repeat a point that an earlier reviewer, such as Codex, already made.
 
+After the review, a check fails the job unless `claude[bot]` posted a PR comment or an inline comment during the run. The action reports success even when Claude ends without posting, for example when its reviewers are cut off. One case still passes: on a new or ready PR, Claude posted nothing because it already commented on that PR earlier, which the plugin skips by design.
+
 The caller repositories are public, so their Actions logs are public too. Keep `show_full_output` off: it would print the whole review transcript, including file contents and tool results, into those logs.
 
 ### Callers
