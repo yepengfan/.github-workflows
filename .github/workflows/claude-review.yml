@@ -74,7 +74,8 @@ jobs:
     # Drafts pass the guard but wait for ready_for_review.
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A real review of a large PR takes several minutes once reviewers run in the foreground.
+    timeout-minutes: 30
     permissions:
       contents: read
       pull-requests: write
@@ -85,6 +86,10 @@ jobs:
       # Queue reviews of one PR instead of cancelling one that may be posting comments.
       cancel-in-progress: false
     env:
+      # Run subagents in the foreground. claude-code-action stops at the first
+      # result message, so background reviewers would be killed before they
+      # report and nothing would be posted.
+      CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
       # Rules shared by both review steps. The input- and state-dependent rule
       # follows nominal-io/nominal-client: the plugin otherwise filters those out.
       REVIEW_RULES: |
