@@ -50,6 +50,7 @@ jobs:
             yepengfan/system-design-lab) ;;
             yepengfan/lc-zen-mode) ;;
             yepengfan/yishi-app) ;;
+            yepengfan/ke-app) ;;
             *) fail "Repository '$REPOSITORY' is not on the allowlist." ;;
           esac
 
