@@ -10,12 +10,16 @@ A reusable workflow that runs an automatic Claude code review on pull requests, 
 
 It reviews in two ways, both with `claude-opus-5-5`:
 
-- **New or ready PR** (`opened`, `ready_for_review`): the official [code-review plugin](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review), as the [Claude Code GitHub Actions docs](https://code.claude.com/docs/en/github-actions) show. The plugin stops on a PR that Claude already commented on, so it cannot review later pushes.
-- **Push to an open PR** (`synchronize`): a prompt that reviews only that push (`before..after`) in the context of the whole PR, and checks whether it completes the fixes earlier comments asked for. This follows the official [`pr-review-comprehensive.yml`](https://github.com/anthropics/claude-code-action/blob/main/examples/pr-review-comprehensive.yml) example.
+- **PR that Claude has not commented on** (`opened`, `ready_for_review`): the official [code-review plugin](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review), as the [Claude Code GitHub Actions docs](https://code.claude.com/docs/en/github-actions) show. The plugin stops on a PR that Claude already commented on, so it cannot review later commits.
+- **New commits** on a PR: a prompt that reviews only those commits in the context of the whole PR, and checks whether they complete the fixes earlier comments asked for. For a push to an open PR (`synchronize`) that is the push (`before..after`). For a PR that leaves draft again (`ready_for_review`) it is everything since the last reviewed commit, or the whole PR if that commit is unknown. This follows the official [`pr-review-comprehensive.yml`](https://github.com/anthropics/claude-code-action/blob/main/examples/pr-review-comprehensive.yml) example.
 
 Both share one set of rules (`REVIEW_RULES` in the review job). It covers every changed file and treats Markdown skills, module definitions and `AGENTS.md` files as code. It checks contracts across files. Like [nominal-io/nominal-client](https://github.com/nominal-io/nominal-client/blob/main/.github/workflows/claude-review.yml), it tells the reviewers not to drop an input- or state-dependent bug only because the plugin filters speculative issues. It also tells them never to repeat a point that an earlier reviewer, such as Codex, already made.
 
-After the review, a check fails the job unless `claude[bot]` posted a PR comment or an inline comment during the run. The action reports success even when Claude ends without posting, for example when its reviewers are cut off. One case still passes: on a new or ready PR, Claude posted nothing because it already commented on that PR earlier, which the plugin skips by design.
+After the review, a check fails the job unless `claude[bot]` posted a PR comment or an inline comment during the run. The action reports success even when Claude ends without posting, for example when its reviewers are cut off.
+
+Each completed review is remembered as a small Actions cache entry in the calling repository, `claude-review-<PR>-<commit>`. A PR that leaves draft on a commit that already has one is not reviewed again: the job passes and its notice says so. A push review is only remembered when the commit before the push was reviewed too, so a failed review is made up for the next time the PR leaves draft. GitHub removes entries unused for 7 days or when the cache is full; that only costs one more review. To have the same commit reviewed again, delete its entry with `gh cache delete` and rerun the job.
+
+Reviews of one PR run one after another. A review that already started or is waiting when the PR goes back to draft still finishes, and counts for that commit.
 
 The caller repositories are public, so their Actions logs are public too. Keep `show_full_output` off: it would print the whole review transcript, including file contents and tool results, into those logs.
 
@@ -250,8 +254,9 @@ Rotate the token right away, using the same steps, if you think it has leaked.
 | Bot-opened PR fails in the review step with a bot or actor error | `allowed_bots` in the review job must list `yepengfan[bot]` |
 | Bot-opened PR gets no review at all | Use `publish-pr` to open it as the trusted `yepengfan` GitHub App |
 | Review job is skipped | The PR is a draft. Mark it ready for review |
+| Review passes in seconds without a new comment | Claude already completed a review of that commit. The job's notice names it |
+| Review fails with "went back to draft during this run" | Claude stopped because the PR became a draft. Mark it ready for review again |
 | No review after a push | The caller's `types` must include `synchronize` |
-| First review posts nothing on a PR that already has a Claude comment | Expected: the plugin skips such PRs. Later pushes are still reviewed |
 | 401 / authentication error | Token expired or revoked, so renew it |
 | Review runs but posts no comment | `pull-requests: write` permission on both caller and reusable workflow |
 | Review fails before Claude starts with an OIDC or token error | `id-token: write` permission on both caller and reusable workflow |
