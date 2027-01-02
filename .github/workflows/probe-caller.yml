@@ -1,0 +1,11 @@
+name: Probe caller
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+jobs:
+  review:
+    uses: ./.github/workflows/probe-full.yml
