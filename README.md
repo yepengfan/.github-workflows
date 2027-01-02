@@ -17,7 +17,7 @@ Both share one set of rules (`REVIEW_RULES` in the review job). It covers every 
 
 After the review, a check fails the job unless `claude[bot]` posted a PR comment or an inline comment during the run. The action reports success even when Claude ends without posting, for example when its reviewers are cut off.
 
-Each completed review is remembered as a small Actions cache entry in the calling repository, `claude-review-<PR>-<commit>`. A PR that leaves draft on a commit that already has one is not reviewed again: the job passes and its notice says so. A push review is only remembered when the commit before the push was reviewed too, so a failed review is made up for the next time the PR leaves draft. GitHub removes entries unused for 7 days or when the cache is full; that only costs one more review. To force a full second look, delete the entry with `gh cache delete` and rerun the job.
+Each completed review is remembered as a small Actions cache entry in the calling repository, `claude-review-<PR>-<commit>`. A PR that leaves draft on a commit that already has one is not reviewed again: the job passes and its notice says so. A push review is only remembered when the commit before the push was reviewed too, so a failed review is made up for the next time the PR leaves draft. GitHub removes entries unused for 7 days or when the cache is full; that only costs one more review. To have the same commit reviewed again, delete its entry with `gh cache delete` and rerun the job.
 
 Reviews of one PR run one after another. A review that already started or is waiting when the PR goes back to draft still finishes, and counts for that commit.
 
